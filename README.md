@@ -158,6 +158,13 @@ Export fitted parameters to CSV:
 python shieldLabAnalyze.py output/F18_Lead_0deg --csv output/archer_params.csv
 ```
 
+## Dose Point Kernels
+
+`shieldLabDPK.py` (launcher: `shieldLabDPKGUI.py`) computes dose point kernels
+for radionuclide therapy dosimetry: a point source in a uniform medium, dose
+scored in concentric spherical shells, one JSON file per medium. See
+[DPK.md](DPK.md).
+
 ## Project Structure
 
 ```
