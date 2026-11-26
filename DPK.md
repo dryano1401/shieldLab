@@ -101,6 +101,29 @@ python shieldLabDPK.py merge --nuclide Lu177 --output /path/to/run
 
 GUI: `python shieldLabDPKGUI.py`.
 
+An interrupted `run` continues with `--resume`: finished chunks are kept and
+only the missing ones are computed (same settings as before).
+
+### Comparing two kernels
+
+```bash
+python shieldLabDPKCompare.py new.json reference.json --report new_report.json --plot compare.png
+```
+
+Puts both kernels on common radial intervals (by energy, so different shell
+grids compare exactly), prints the dose per component and the ratio with the
+statistical uncertainty of the first kernel, and the energy absorbed inside a
+set of radii.
+
+### On Google Colab
+
+`shieldLabDPK_colab.ipynb` installs opengate, runs a quick water kernel, and
+has a resumable cell for longer runs that writes to Google Drive. A free Colab
+machine has 2 cores: a comparison-quality water kernel (6e6 / 2e6 / 1.5e7
+primaries) is about 2 hours; full statistics for one medium (about 130
+core-hours) needs several sessions or a workstation/cluster. The notebook has
+not been run on Colab itself.
+
 ### On Isaac
 
 Scripts are in `slurm/`. They assume the usual layout (`ROOT`, `PYBIN`, repo

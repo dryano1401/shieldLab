@@ -128,6 +128,8 @@ def build_command(s, action="run", python=None):
         cmd += ["--author", author]
     if s.get("allow_partial"):
         cmd.append("--allow-partial")
+    if s.get("resume"):
+        cmd.append("--resume")
     return cmd
 
 
@@ -170,6 +172,7 @@ class DPKApp(tk.Tk):
             "output": tk.StringVar(value=str(Path("output") / "dpk_Lu177")),
             "author": tk.StringVar(value=""),
             "allow_partial": tk.BooleanVar(value=False),
+            "resume": tk.BooleanVar(value=False),
         }
         for m, _ in MEDIA_DISPLAY:
             self.v[f"medium_{m}"] = tk.BooleanVar(value=(m == "water"))
@@ -287,6 +290,7 @@ class DPKApp(tk.Tk):
         row = tk.Frame(b, bg=BG2); row.pack(fill="x", pady=(4, 0))
         self._label(row, "Author (written into the file)").pack(side="left")
         self._entry(row, "author", 20).pack(side="left", padx=8)
+        self._check(b, "resume", "Resume: keep finished chunks in this folder, run only the missing ones").pack(fill="x")
         self._check(b, "allow_partial", "Merge even if some chunks failed (result is marked partial)").pack(fill="x")
 
         bar = tk.Frame(right, bg=BG)

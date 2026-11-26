@@ -293,3 +293,36 @@ def test_gui_builds_the_same_cli():
                 {"comp_beta": False, "comp_gamma": False}, {"output": ""}):
         with pytest.raises(ValueError):
             gui.build_command({**s, **bad}, "run")
+
+
+# ── comparison tool ──────────────────────────────────────────────────────────
+
+def _kernel(outer, dose, density=1.0):
+    return {"nuclide": "Lu-177", "medium": "water", "medium_density_g_per_ml": density,
+            "outer_radius_mm": np.asarray(outer, float), "components": {"beta": np.asarray(dose, float)}}
+
+
+def test_compare_same_physics_on_different_grids():
+    """The same dose profile on a fine and on a coarse grid must compare as 1, and energy must be conserved."""
+    import shieldLabDPKCompare as cmp
+    fine_r = dpk.build_shell_edges(1.0)
+    coarse_r = np.arange(0.1, 300.01, 0.1)
+    def mean_dose(outer):                       # shell mean of D(r) = 1/r^2: 3 (r1 - r0) / (r1^3 - r0^3)
+        inner = np.concatenate(([0.0], outer[:-1]))
+        return 3 * (outer - inner) / (outer ** 3 - inner ** 3)
+    a, b = _kernel(fine_r, mean_dose(fine_r)), _kernel(coarse_r, mean_dose(coarse_r))
+    res = cmp.compare(a, b)
+    assert np.allclose(res["new"]["beta"] / res["ref"]["beta"], 1.0, rtol=1e-9)
+    assert np.allclose(res["new"]["total"], res["new"]["beta"])
+    # energy inside 10 mm: integral of rho * 4 pi r^2 / r^2 dr = 4 pi * 10 mm^3 x 1e-6 kg/mm^3
+    expect_kev = 4 * math.pi * 10.0 * 1e-6 / cmp.MEV_TO_J * 1e3
+    assert cmp.energy_within(a, 10.0)["beta"] == pytest.approx(expect_kev, rel=1e-9)
+    assert cmp.energy_within(b, 10.0)["beta"] == pytest.approx(expect_kev, rel=1e-9)
+    # a shell that straddles an interval edge is split by volume
+    e, _ = cmp.energy_in_intervals(np.array([2.0]), np.array([1.0]), 1.0, np.array([0.0, 1.0, 2.0]))
+    assert e[0] / e.sum() == pytest.approx(1 / 8)
+
+
+def test_run_parser_accepts_resume():
+    a = dpk.parse_args(["run", "--media", "water", "--resume", "--workers", "2"])
+    assert a.resume is True and a.cmd == "run"

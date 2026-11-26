@@ -743,6 +743,8 @@ def merge_medium(output_dir, nuclide, medium, components=COMPONENTS, allow_parti
             "gamma": "gamma rays + characteristic X-rays (ICRP 107 'gamma' + 'X')",
         },
         "decay_data": decay_summary(load_decay_data(nuclide)),
+        "beta_spectrum_sampling": f"ICRP 107 table interpolated with a monotone cubic (PCHIP), "
+                                  f"sampled as a histogram of {BETA_HIST_BINS} equal-width bins",
         "geometry": {
             "source": "isotropic point source at the centre",
             "medium": f"uniform cube of side {2 * first['world_half_side_mm']:g} mm (the Geant4 world), "
@@ -907,12 +909,19 @@ def _spawn_chunk(args_list, quiet=True):
 
 def run_local(nuclide, media, components, n_by_component, output_dir, workers=1, chunks=None,
               case_seed=None, physics_list=DEFAULT_PHYSICS_LIST, cut_mm=DEFAULT_CUT_MM,
-              grid_scale="auto", margin_mm=DEFAULT_MARGIN_MM, author=None, allow_partial=False):
-    """Run every (medium, component) case in `chunks` pieces on a pool of `workers` processes, then merge."""
+              grid_scale="auto", margin_mm=DEFAULT_MARGIN_MM, author=None, allow_partial=False, resume=False):
+    """
+    Run every (medium, component) case in `chunks` pieces on a pool of `workers` processes, then merge.
+
+    resume: chunks that already have a chunk.json are kept and skipped, so an
+    interrupted run continues where it stopped. The settings must be the same
+    as before; the merge refuses chunks that disagree.
+    """
     output_dir = Path(output_dir)
     workers = max(1, int(workers))
     chunks = max(1, int(chunks or workers))
     tasks = []
+    kept = 0
     for med in media:
         for comp in components:
             label = case_label(nuclide, med, comp)
@@ -920,9 +929,13 @@ def run_local(nuclide, media, components, n_by_component, output_dir, workers=1,
             for i in range(chunks):
                 d = chunk_dir(output_dir, label, i)
                 if (d / "chunk.json").exists():
+                    if resume:
+                        kept += 1
+                        continue
                     raise FileExistsError(
-                        f"{d / 'chunk.json'} already exists. Choose a new --output, or delete the old "
-                        f"_chunks/{label} folder if that run is to be replaced.")
+                        f"{d / 'chunk.json'} already exists. Choose a new --output, pass --resume to keep "
+                        f"finished chunks and run only the missing ones, or delete the old _chunks/{label} "
+                        f"folder if that run is to be replaced.")
                 a = ["--nuclide", nuclide, "--medium", med, "--component", comp, "--n", n_chunk,
                      "--chunk-index", i, "--n-chunks", chunks, "--output", output_dir,
                      "--physics-list", physics_list, "--cut-mm", cut_mm,
@@ -930,6 +943,8 @@ def run_local(nuclide, media, components, n_by_component, output_dir, workers=1,
                 if case_seed is not None:
                     a += ["--case-seed", int(case_seed)]
                 tasks.append(a)
+    if kept:
+        print(f"  Resume: {kept} finished chunk(s) kept, {len(tasks)} still to run", flush=True)
     print(f"  Pool: {len(tasks)} chunk(s) on {workers} worker process(es)  "
           f"({len(media)} media x {len(components)} components x {chunks} chunks)", flush=True)
     failed = 0
@@ -1033,6 +1048,8 @@ def parse_args(argv=None):
     s.add_argument("--output", default="output/dpk")
     s.add_argument("--author", default=None)
     s.add_argument("--allow-partial", action="store_true", dest="allow_partial")
+    s.add_argument("--resume", action="store_true",
+                   help="keep chunks that are already finished and run only the missing ones")
     _add_physics(s)
 
     s = sub.add_parser("merge", help="combine finished chunks into kernel files")
@@ -1068,10 +1085,24 @@ def main(argv=None):
         return 0
     if args.cmd == "run":
         n_by = {c: getattr(args, f"n_{c}") for c in COMPONENTS}
+        try:
+            return _run_local_cli(args, n_by)
+        except FileExistsError as exc:
+            print(f"  ✗  {exc}", file=sys.stderr)
+            return 3
+    return _main_rest(args)
+
+
+def _run_local_cli(args, n_by):
+    if True:
         return run_local(args.nuclide, args.media, args.components, n_by, args.output,
                          workers=args.workers, chunks=args.chunks, case_seed=args.case_seed,
                          physics_list=args.physics_list, cut_mm=args.cut_mm, grid_scale=args.grid_scale,
-                         margin_mm=args.margin_mm, author=args.author, allow_partial=args.allow_partial)
+                         margin_mm=args.margin_mm, author=args.author, allow_partial=args.allow_partial,
+                         resume=args.resume)
+
+
+def _main_rest(args):
     if args.cmd == "merge":
         rc = 0
         for med in args.media:
