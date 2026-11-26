@@ -17,7 +17,7 @@ and not used.
 | Medium | A uniform cube, 1.2 m on a side by default (the Geant4 world), so the scored 300 mm sphere has 300 mm of the same material around it. |
 | Materials | Geant4 NIST materials. Density, mean excitation energy and mass fractions are read back from Geant4 and written to the report. |
 | Scoring | Every shell is a real Geant4 `Sphere` volume with a one-voxel `DoseActor` summing the energy deposited in it. A further actor on the world sums all energy deposited anywhere. |
-| Physics | `G4EmStandardPhysics_option4`, production cuts 0.001 mm for gamma, e-, e+ everywhere. No step limiter: the shell boundaries limit the steps. Both are options. |
+| Physics | `G4EmStandardPhysics_option4`, production cuts 0.01 mm for gamma, e-, e+ everywhere. No step limiter: the shell boundaries limit the steps. Both are options. Cuts below 0.003 mm are refused with `option4`; see Validation. |
 | Supported nuclides | Beta-minus, conversion/Auger electron, gamma and X-ray emitters. A nuclide with positron, alpha or neutron emissions is refused. |
 
 ### Media
@@ -144,12 +144,65 @@ and `--array=0-63`.
 ## Statistics
 
 The default histories per medium (beta 1e8, electron 2e7, gamma 6e8) were
-sized from a small water run. The target is 0.5 % (one standard deviation) on
+sized from small water runs. The target is 0.5 % (one standard deviation) on
 the total dose, judged over 0.1 mm of radius: shells thinner than 0.1 mm are
 allowed proportionally more noise, because anything that uses the kernel
 integrates over at least that much. The photon component between 2 and 10 mm
 is the expensive part; 6e8 photons gives roughly 0.7 % there. `plan` reports
 the figure for any finished run.
+
+## Validation (Lu-177 in water, 2026-11-26)
+
+Files: `validation/lu177_water_2026-11-26/`. A water kernel with 6e6 betas,
+2e6 conversion/Auger electrons and 1.5e7 photons (about 4 core-hours;
+opengate 10.1.2, Geant4 11.4.3, `option4`, cut 0.01 mm) was compared with the
+dosimetry project's existing Lu-177 water kernel and with the Pistone analytic
+voxel model. This run is comparison quality, not the final kernel: the photon
+dose between 2 and 10 mm has about 2 % statistical uncertainty per 0.1 mm.
+
+Energy per decay: electron 14.66 keV deposited (14.65 emitted), beta 133.27
+(133.33), photons 34.93 in the whole medium (35.10; about 0.5 % leaves the
+1.2 m cube) of which 29.98 inside 300 mm.
+
+Voxel S-values (made with the application's own code, point kernels scaled to
+1.03 g/mL), as a ratio to the Pistone model:
+
+| Voxel | New kernel, 2 to 6 mm voxels | Existing kernel |
+|---|---|---|
+| Source | 0.998 to 1.005 | 0.981 to 0.991 |
+| Face neighbour | 0.993 to 1.000 | 1.074 to 1.089 |
+| Edge neighbour | 0.968 to 1.011 | 1.007 to 1.031 |
+| Corner neighbour | 0.984 to 1.030 | 0.972 to 0.992 |
+| 2 to 7 voxels away | 1.000 to 1.056 | 0.950 to 0.999 |
+| Energy in 15 x 15 x 15 voxels | 0.999 to 1.005 | 0.992 to 0.998 |
+
+Against the existing kernel, shell by shell: the new beta dose is within 2 %
+out to 0.5 mm and 3 to 7 % lower from 0.5 to 1.4 mm; the new photon dose is
+about 5 % higher (ICRP 107 gamma yields); the existing `electron` component
+holds 13.0 keV per decay against 14.7 keV here.
+
+Physics settings: with the beta component recomputed with Livermore, Penelope
+and `option3`, the face-neighbour ratio to Pistone stays between 0.99 and
+1.00. One setting does not agree: `option4` with a 0.001 mm production cut
+shortens electron penetration (0.4 MeV electrons leave 7.6 % of their energy
+beyond 1 mm instead of 11.9 %) and lowers the face-neighbour dose by 5 to
+6 %. Cuts of 0.003 to 0.1 mm agree with each other and with Livermore at every
+cut tried, so the default is 0.01 mm and smaller cuts are refused with
+`option4`. The thin shell boundaries themselves do not affect the transport
+(a 4-shell grid gives the same result as the 418-shell grid).
+
+Beta spectrum: an allowed-shape spectrum built from the branch end points and
+yields reproduces the ICRP 107 table to 0.1 % at its points, and the monotone
+cubic interpolation used here follows it between the points.
+
+Limits of this check: the new kernel, the three other physics lists and
+Pistone's Monte Carlo (GAMOS) are all Geant4-based, so their agreement is not
+fully independent. It does show that the 8 % face-neighbour difference lies
+between the existing kernel and Geant4, not in how the application turns a
+point kernel into a voxel kernel.
+
+To repeat: `python shieldLabDPKCompare.py new.json existing.json --report new_report.json`
+and `python tools/compare_voxel_s_values.py --rptdose <dosimetry_software> new=... existing=...`.
 
 ## Tests
 

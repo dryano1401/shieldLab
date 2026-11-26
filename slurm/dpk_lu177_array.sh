@@ -24,6 +24,8 @@
 #      the total dose at 0.1 mm radial resolution; gamma is the limiting one
 #      at 2 to 10 mm, where 6e8 gives roughly 0.7 %)
 #   speed per core         beta ~1,300 /s, electron ~4,700 /s, gamma ~1,600 /s
+#     (a later 4 core-hour run at the 0.01 mm cut measured 1,850 / 10,800 / 1,900,
+#      so these are on the slow side)
 #
 # Sizing:
 #   chunks per medium   beta 20 x 5.0e6   = 5.0e6 / 1,300 = 1.1 h each
@@ -49,7 +51,7 @@ OUTDIR=$ROOT/output/dpk_lu177_v1
 NUCLIDE=Lu177
 MEDIA=(water soft_tissue lung cortical_bone)
 PHYSICS=G4EmStandardPhysics_option4
-CUT_MM=0.001
+CUT_MM=0.01
 
 N_BETA=100000000;     CH_BETA=20
 N_ELECTRON=20000000;  CH_ELECTRON=4

@@ -165,7 +165,7 @@ def plot_comparison(res, new, ref, path):
         a2.fill_between(mid[ok], ratio * (1 - 2 * u), ratio * (1 + 2 * u), color="gray", alpha=0.3,
                         label="± 2 sigma, statistics of new")
     a2.axhline(1.0, color="gray", lw=0.8)
-    a2.set_ylim(0.7, 1.3)
+    a2.set_ylim(0.3, 1.4)
     a2.set_xlabel("radius, mm"); a2.set_ylabel("ratio")
     a2.grid(True, which="both", alpha=0.25); a2.legend(fontsize=8)
     fig.tight_layout()

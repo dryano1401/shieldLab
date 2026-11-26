@@ -326,3 +326,10 @@ def test_compare_same_physics_on_different_grids():
 def test_run_parser_accepts_resume():
     a = dpk.parse_args(["run", "--media", "water", "--resume", "--workers", "2"])
     assert a.resume is True and a.cmd == "run"
+
+
+def test_unsafe_small_cut_with_option4_is_refused(tmp_path):
+    """Refused before opengate is even imported: option4 with a cut below 0.003 mm shortens electron ranges."""
+    with pytest.raises(ValueError, match="production cut"):
+        dpk.run_chunk("Lu177", "water", "beta", 10, tmp_path, cut_mm=0.001)
+    assert dpk.DEFAULT_CUT_MM >= dpk.MIN_CUT_OPTION4_MM

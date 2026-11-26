@@ -93,7 +93,16 @@ PHYSICS_LIST_CHOICES = [
     "G4EmStandardPhysics_option3", "G4EmStandardPhysics_option4",
     "G4EmLivermorePhysics", "G4EmPenelopePhysics",
 ]
-DEFAULT_CUT_MM = 0.001            # production cut (range), gamma/e-/e+, whole world
+# Production cut (range) for gamma/e-/e+ in the whole medium.
+#
+# 0.01 mm, NOT smaller: with G4EmStandardPhysics_option4 a cut of 0.001 mm
+# shortens electron penetration markedly (Geant4 11.4.3: 0.4 MeV electrons in
+# water leave 7.6 % of their energy beyond 1 mm instead of 11.9 %), while cuts
+# from 0.003 to 0.1 mm agree with each other and with G4EmLivermorePhysics at
+# every cut tried. For Lu-177 that artefact lowers the dose to face-neighbour
+# voxels by about 6 %. MIN_CUT_OPTION4_MM is the smallest cut found to be safe.
+DEFAULT_CUT_MM = 0.01
+MIN_CUT_OPTION4_MM = 0.003
 DEFAULT_MARGIN_MM = 300.0         # medium beyond the outermost shell (backscatter)
 # Default histories: sized from a small water run (see the README section on
 # statistics) for 0.5 % on the total dose at 0.1 mm radial resolution. Confirm
@@ -405,12 +414,17 @@ def run_chunk(nuclide, medium, component, n_primaries, output_dir, chunk_index=0
     mono_mev: testing aid -- shoot mono-energetic primaries of this energy
     (particle of the component) instead of the decay spectrum.
     """
+    if component not in COMPONENT_DEF:
+        raise ValueError(f"component must be one of {list(COMPONENT_DEF)}")
+    if physics_list == "G4EmStandardPhysics_option4" and cut_mm < MIN_CUT_OPTION4_MM - 1e-12:
+        raise ValueError(
+            f"A production cut of {cut_mm:g} mm with G4EmStandardPhysics_option4 gives electron ranges that are "
+            f"too short (see the note at DEFAULT_CUT_MM). Use {MIN_CUT_OPTION4_MM:g} mm or more, or another "
+            f"physics list.")
     import opengate as gate
     from opengate import g4_units
     mm, MeV = g4_units.mm, g4_units.MeV
 
-    if component not in COMPONENT_DEF:
-        raise ValueError(f"component must be one of {list(COMPONENT_DEF)}")
     rad = nuclide_to_icrp(nuclide)
     med_name, g4_mat = medium_to_g4(medium)
     label = case_label(nuclide, medium, component)
