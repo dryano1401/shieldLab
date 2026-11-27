@@ -1,0 +1,50 @@
+
+2 mm voxels: S (Gy/decay) and 1-sigma statistical uncertainty, from 12 batches per component
+  source     2.4072e-09  ±  0.03 %   (photon share   0.2 %)
+  face       7.1727e-11  ±  0.07 %   (photon share   0.9 %)
+  edge       4.0322e-12  ±  0.10 %   (photon share   6.3 %)
+  corner     3.9856e-13  ±  0.10 %   (photon share  36.6 %)
+  (2,0,0)    1.0096e-13  ±  0.12 %   (photon share  97.8 %)
+  (3,0,0)    4.0596e-14  ±  0.13 %   (photon share  98.3 %)
+  (5,0,0)    1.4348e-14  ±  0.13 %   (photon share  98.8 %)
+  (7,0,0)    7.4587e-15  ±  0.11 %   (photon share  99.1 %)
+
+3 mm voxels: S (Gy/decay) and 1-sigma statistical uncertainty, from 12 batches per component
+  source     7.5732e-10  ±  0.03 %   (photon share   0.2 %)
+  face       1.5310e-11  ±  0.07 %   (photon share   1.7 %)
+  edge       6.2005e-13  ±  0.09 %   (photon share  16.0 %)
+  corner     8.1938e-14  ±  0.08 %   (photon share  71.9 %)
+  (2,0,0)    4.1795e-14  ±  0.10 %   (photon share  98.2 %)
+  (3,0,0)    1.7886e-14  ±  0.10 %   (photon share  98.7 %)
+  (5,0,0)    6.5658e-15  ±  0.10 %   (photon share  99.1 %)
+  (7,0,0)    3.4562e-15  ±  0.10 %   (photon share  99.3 %)
+
+4 mm voxels: S (Gy/decay) and 1-sigma statistical uncertainty, from 12 batches per component
+  source     3.2936e-10  ±  0.03 %   (photon share   0.3 %)
+  face       5.0613e-12  ±  0.07 %   (photon share   2.6 %)
+  edge       1.7925e-13  ±  0.08 %   (photon share  29.3 %)
+  corner     3.6514e-14  ±  0.07 %   (photon share  87.8 %)
+  (2,0,0)    2.3160e-14  ±  0.09 %   (photon share  98.5 %)
+  (3,0,0)    1.0178e-14  ±  0.10 %   (photon share  99.0 %)
+  (5,0,0)    3.8002e-15  ±  0.08 %   (photon share  99.3 %)
+  (7,0,0)    2.0125e-15  ±  0.06 %   (photon share  99.4 %)
+
+4.8 mm voxels: S (Gy/decay) and 1-sigma statistical uncertainty, from 12 batches per component
+  source     1.9355e-10  ±  0.03 %   (photon share   0.3 %)
+  face       2.5052e-12  ±  0.07 %   (photon share   3.4 %)
+  edge       8.7291e-14  ±  0.07 %   (photon share  40.8 %)
+  corner     2.3749e-14  ±  0.08 %   (photon share  93.1 %)
+  (2,0,0)    1.6097e-14  ±  0.09 %   (photon share  98.7 %)
+  (3,0,0)    7.1703e-15  ±  0.07 %   (photon share  99.1 %)
+  (5,0,0)    2.6958e-15  ±  0.06 %   (photon share  99.4 %)
+  (7,0,0)    1.4270e-15  ±  0.09 %   (photon share  99.5 %)
+
+6 mm voxels: S (Gy/decay) and 1-sigma statistical uncertainty, from 12 batches per component
+  source     1.0065e-10  ±  0.03 %   (photon share   0.4 %)
+  face       1.0605e-12  ±  0.07 %   (photon share   5.0 %)
+  edge       3.9686e-14  ±  0.06 %   (photon share  56.5 %)
+  corner     1.4696e-14  ±  0.08 %   (photon share  96.4 %)
+  (2,0,0)    1.0396e-14  ±  0.08 %   (photon share  98.9 %)
+  (3,0,0)    4.6883e-15  ±  0.07 %   (photon share  99.2 %)
+  (5,0,0)    1.7709e-15  ±  0.07 %   (photon share  99.4 %)
+  (7,0,0)    9.3694e-16  ±  0.07 %   (photon share  99.6 %)

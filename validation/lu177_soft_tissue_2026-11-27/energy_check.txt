@@ -1,0 +1,19 @@
+  Pool finished in 1462 s; 0 chunk(s) failed
+
+  ┌─ Lu-177 in soft_tissue  (G4_TISSUE_SOFT_ICRP, 1.03 g/mL)
+  │ 418 shells to 300 mm   G4EmStandardPhysics_option4   cut 0.01 mm
+  │ energy per decay, keV          emitted   in shells    in world   shells/emitted  world/emitted
+  │   electron                    14.6534     14.6709     14.6709      1.00119        1.00120
+  │   beta                       133.3289    133.3479    133.3522      1.00014        1.00017
+  │   gamma                       35.0977     30.2769     34.9853      0.86265        0.99680
+  │   electron_plus_beta         147.9823    148.0188
+  │   electron: world/emitted - 1 = +0.120 % (statistical standard error 0.146 %)  [ok]
+  │   beta: world/emitted - 1 = +0.017 % (statistical standard error 0.035 %)  [ok]
+  │   gamma: world/emitted - 1 = -0.320 % (statistical standard error 0.021 %)  [ok]
+  │ electron  N=2e+06  10,730 primaries/core-s  12 chunk(s)
+  │ beta      N=6e+06  1,859 primaries/core-s  12 chunk(s)
+  │ gamma     N=1.5e+08  1,782 primaries/core-s  120 chunk(s)
+  │ total dose, statistical uncertainty (1 sigma) per shell: median 0.276 %, worst 2.17 % (shell ending at 1.46 mm)
+  │   at 0.1 mm radial resolution: worst 0.97 % (near 1.46 mm), 101 of 418 shells above 0.5 %
+  └─ wrote dpk_Lu-177_soft_tissue.json
+SOFTFULL EXIT 0 Fri Nov 27 10:18:05 UTC 2026

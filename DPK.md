@@ -203,6 +203,39 @@ point kernel into a voxel kernel.
 
 To repeat: `python shieldLabDPKCompare.py new.json existing.json --report new_report.json`
 and `python tools/compare_voxel_s_values.py --rptdose <dosimetry_software> new=... existing=...`.
+`python tools/voxel_s_value_uncertainty.py <dosimetry_software> <run directory> 2 3 4 4.8 6` gives the
+statistical uncertainty of the voxel S-values of a run.
+
+## Validation (Lu-177 in soft tissue, 2026-11-27)
+
+Files: `validation/lu177_soft_tissue_2026-11-27/`. `G4_TISSUE_SOFT_ICRP`
+(1.03 g/mL), 6e6 betas, 2e6 conversion/Auger electrons, 1.5e8 photons (about
+26 core-hours; same versions and settings as the water run). Because this is
+the medium of the Pistone model, the comparison needs no density scaling.
+
+Energy per decay: electron 14.67 keV deposited (14.65 emitted), beta 133.35
+(133.33), photons 34.99 in the whole medium (35.10) of which 30.28 inside
+300 mm.
+
+Voxel S-values as a ratio to the Pistone model, 2 to 6 mm voxels. The
+statistical uncertainty of this kernel is 0.03 % for the source voxel and 0.06
+to 0.13 % for every other voxel listed (`voxel_s_value_uncertainty.txt`).
+
+| Voxel | Soft-tissue kernel | Water kernel scaled to 1.03 g/mL |
+|---|---|---|
+| Source | 0.997 to 1.004 | 0.998 to 1.005 |
+| Face neighbour | 1.004 to 1.010 | 0.993 to 1.000 |
+| Edge neighbour | 0.987 to 1.016 | 0.968 to 1.011 |
+| Corner neighbour | 1.006 to 1.029 | 0.984 to 1.030 |
+| 2 voxels away | 1.028 to 1.061 | 1.039 to 1.056 |
+| 3 to 7 voxels away | 0.991 to 1.029 | 1.000 to 1.040 |
+| Energy in 15 x 15 x 15 voxels | 0.999 to 1.005 | 0.999 to 1.005 |
+
+Soft tissue against scaled water: the source voxel is the same within 0.2 %,
+the face neighbour is 0.9 to 1.0 % higher and the photon-dominated voxels
+range from 0.5 % higher to 2 % lower (the water run has 0.2 to 0.4 %
+statistical uncertainty there). The 3 to 6 % excess over Pistone two voxels away is not
+statistical (0.1 % uncertainty) and appears in both media.
 
 ## Tests
 
